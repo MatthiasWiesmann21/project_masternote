@@ -20,6 +20,15 @@ export const de: Record<string, string> = {
   'titlebar.shortcuts': 'Tastenkürzel (Ctrl+Shift+?)',
   'titlebar.settings': 'Einstellungen',
   'titlebar.hide': 'Ausblenden (Esc)',
+  'titlebar.minimize': 'In den Infobereich ausblenden',
+  'titlebar.quit': 'MasterNote beenden',
+
+  // ── Exit confirmation ──
+  'exit.title': 'MasterNote beenden',
+  'exit.text': 'Aktuelle Notiz speichern und MasterNote vollständig beenden? Dadurch werden auch der Hintergrundprozess und das Infobereichssymbol beendet.',
+  'exit.confirm': 'Speichern & beenden',
+  'exit.quitting': 'Speichere…',
+  'exit.saveFailed': 'Die Notiz konnte nicht gespeichert werden. MasterNote wurde nicht geschlossen.',
 
   // ── Search ──
   'search.placeholder': 'Notizen suchen… (Ctrl+F)',

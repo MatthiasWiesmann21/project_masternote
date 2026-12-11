@@ -35,7 +35,16 @@ pub fn run() {
         .format_timestamp_secs()
         .init();
 
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            app.request_restart();
+        }));
+    }
+
+    builder
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_store::Builder::default().build())
@@ -125,6 +134,7 @@ pub fn run() {
             commands::get_graph_client_id,
             commands::set_graph_client_id,
             commands::hide_widget,
+            commands::exit_app,
             commands::get_hotkeys,
             commands::set_open_hotkey,
             commands::set_save_close_hotkey,

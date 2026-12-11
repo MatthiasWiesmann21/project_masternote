@@ -20,6 +20,15 @@ export const en: Record<string, string> = {
   'titlebar.shortcuts': 'Keyboard shortcuts (Ctrl+Shift+?)',
   'titlebar.settings': 'Settings',
   'titlebar.hide': 'Hide (Esc)',
+  'titlebar.minimize': 'Hide to tray',
+  'titlebar.quit': 'Quit MasterNote',
+
+  // ── Exit confirmation ──
+  'exit.title': 'Quit MasterNote',
+  'exit.text': 'Save the current note and completely quit MasterNote? This also stops the background process and removes the tray icon.',
+  'exit.confirm': 'Save & quit',
+  'exit.quitting': 'Saving…',
+  'exit.saveFailed': 'The note could not be saved. MasterNote was not closed.',
 
   // ── Search ──
   'search.placeholder': 'Search notes… (Ctrl+F)',

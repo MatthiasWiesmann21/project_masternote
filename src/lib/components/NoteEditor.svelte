@@ -105,8 +105,8 @@
     }
   }
 
-  async function doSave() {
-    if (!title.trim() && !content.trim()) return;
+  async function doSave(): Promise<boolean> {
+    if (!note && !title.trim() && !content.trim()) return true;
     errorMsg = '';
     const saved = await saveNote(note?.id ?? null, title, content, categoryId, contactId, coworkerId);
     if (saved && !note) {
@@ -116,21 +116,22 @@
     if (saved) {
       saveStatus = get(t)('editor.saved');
       setTimeout(() => (saveStatus = ''), 1500);
-    } else {
-      errorMsg = 'Save failed — check console for details';
+      return true;
     }
+    errorMsg = 'Save failed — check console for details';
+    return false;
   }
 
-  async function handleSaveNow() {
+  async function handleSaveNow(): Promise<boolean> {
     if (saveTimer) {
       clearTimeout(saveTimer);
       saveTimer = null;
     }
-    await doSave();
+    return await doSave();
   }
 
-  export async function saveNow() {
-    await handleSaveNow();
+  export async function saveNow(): Promise<boolean> {
+    return await handleSaveNow();
   }
 
   async function handleDelete() {

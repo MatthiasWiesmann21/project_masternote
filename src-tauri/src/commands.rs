@@ -216,6 +216,11 @@ pub fn hide_widget(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+pub fn exit_app(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
 // --- Hotkey commands ---
 
 #[tauri::command]

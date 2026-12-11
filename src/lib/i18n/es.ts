@@ -20,6 +20,15 @@ export const es: Record<string, string> = {
   'titlebar.shortcuts': 'Atajos de teclado (Ctrl+Shift+?)',
   'titlebar.settings': 'Configuración',
   'titlebar.hide': 'Ocultar (Esc)',
+  'titlebar.minimize': 'Ocultar en la bandeja',
+  'titlebar.quit': 'Salir de MasterNote',
+
+  // ── Exit confirmation ──
+  'exit.title': 'Salir de MasterNote',
+  'exit.text': '¿Guardar la nota actual y salir completamente de MasterNote? Esto también detiene el proceso en segundo plano y quita el icono de la bandeja.',
+  'exit.confirm': 'Guardar y salir',
+  'exit.quitting': 'Guardando…',
+  'exit.saveFailed': 'No se pudo guardar la nota. MasterNote no se cerró.',
 
   // ── Search ──
   'search.placeholder': 'Buscar notas… (Ctrl+F)',

@@ -158,6 +158,8 @@ export const setGraphClientId = (clientId: string) =>
 // Widget commands
 export const hideWidget = () => invoke<void>('hide_widget');
 
+export const exitApp = () => invoke<void>('exit_app');
+
 // Hotkey commands
 export interface HotkeyConfig {
   open: string;

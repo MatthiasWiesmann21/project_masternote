@@ -15,9 +15,10 @@
   import Toggle from '$lib/components/ui/Toggle.svelte';
   import CommandPalette from '$lib/components/CommandPalette.svelte';
   import HotkeyInput from '$lib/components/ui/HotkeyInput.svelte';
+  import Modal from '$lib/components/ui/Modal.svelte';
   import { showToast } from '$lib/stores/toast';
   import {
-    PanelLeft, FolderPlus, UserPlus, Users, Zap, Keyboard, Settings, X,
+    PanelLeft, FolderPlus, UserPlus, Users, Zap, Keyboard, Settings, X, Minus, Power,
     Database, FileDown, FileUp, Download, ShieldCheck, LogOut, LogIn, AlertCircle, Filter
   } from '@lucide/svelte';
   import {
@@ -55,6 +56,9 @@
   let showShortcutHelp = $state(false);
   let showQuickCapture = $state(false);
   let showCommandPalette = $state(false);
+  let showExitConfirm = $state(false);
+  let isExiting = $state(false);
+  let exitError = $state('');
   let statistics = $state<api.NoteStatistics | null>(null);
   let contactList = $state<api.Contact[]>([]);
   let coworkerList = $state<api.Coworker[]>([]);
@@ -225,6 +229,38 @@
     }
   }
 
+  function requestExit() {
+    exitError = '';
+    showExitConfirm = true;
+  }
+
+  function cancelExit() {
+    if (!isExiting) {
+      showExitConfirm = false;
+      exitError = '';
+    }
+  }
+
+  async function confirmExit() {
+    if (isExiting) return;
+    isExiting = true;
+    exitError = '';
+
+    const saved = (await editor?.saveNow()) ?? true;
+    if (!saved) {
+      isExiting = false;
+      exitError = get(t)('exit.saveFailed');
+      return;
+    }
+
+    try {
+      await api.exitApp();
+    } catch (e: any) {
+      isExiting = false;
+      exitError = e?.message ?? String(e);
+    }
+  }
+
   async function signInGraph() {
     deviceCodeMsg = '';
     try {
@@ -367,7 +403,7 @@
       // Don't hide if a dialog or search dropdown is open
       const isDialogOpen = showSettings || showCategoryDialog || showContactDialog ||
         showCoworkerDialog || showShortcutHelp || showQuickCapture || showCommandPalette ||
-        $showFilterDropdown;
+        showExitConfirm || $showFilterDropdown;
       if (!isDialogOpen && !$searchQuery) {
         handleHide();
       }
@@ -416,7 +452,10 @@
       <button onclick={() => (showSettings = !showSettings)} class="text-fg-muted hover:text-fg hover:bg-accent-soft p-1.5 rounded-lg transition" title={$t('titlebar.settings')}>
         <Settings class="w-3.5 h-3.5" />
       </button>
-      <button onclick={handleHide} class="text-fg-muted hover:text-danger hover:bg-danger-soft p-1.5 rounded-lg transition" title={$t('titlebar.hide')}>
+      <button onclick={handleHide} class="text-fg-muted hover:text-fg hover:bg-accent-soft p-1.5 rounded-lg transition" title={$t('titlebar.minimize')}>
+        <Minus class="w-3.5 h-3.5" />
+      </button>
+      <button onclick={requestExit} class="text-fg-muted hover:text-danger hover:bg-danger-soft p-1.5 rounded-lg transition" title={$t('titlebar.quit')}>
         <X class="w-3.5 h-3.5" />
       </button>
     </div>
@@ -862,6 +901,30 @@
     onShowShortcuts={() => { showCommandPalette = false; showShortcutHelp = true; }}
     onToggleTheme={() => { showCommandPalette = false; settings.update((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' })); }}
   />
+{/if}
+
+{#if showExitConfirm}
+  <Modal onClose={cancelExit} width="w-[380px]" title={$t('exit.title')}>
+    {#snippet icon()}<Power class="w-4 h-4" />{/snippet}
+    <div class="p-4 space-y-3">
+      <p class="text-xs text-fg leading-relaxed">{$t('exit.text')}</p>
+      {#if exitError}
+        <div class="text-xs text-danger">{exitError}</div>
+      {/if}
+    </div>
+    {#snippet footer()}
+      <button
+        onclick={cancelExit}
+        disabled={isExiting}
+        class="text-xs px-3 py-1.5 rounded-lg bg-bg-muted hover:bg-border transition disabled:opacity-50"
+      >{$t('common.cancel')}</button>
+      <button
+        onclick={confirmExit}
+        disabled={isExiting}
+        class="text-xs px-3 py-1.5 rounded-lg bg-danger text-white font-medium hover:opacity-90 transition disabled:opacity-50"
+      >{isExiting ? $t('exit.quitting') : $t('exit.confirm')}</button>
+    {/snippet}
+  </Modal>
 {/if}
 
 <Toast />
